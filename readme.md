@@ -60,6 +60,8 @@ Now you understand how the package works! :tada:
 
 To customize `serve`'s behavior, create a `serve.json` file in the public folder and insert any of [these properties](https://github.com/vercel/serve-handler#options).
 
+`serve` sends ETags by default. Set `"etag": false` in `serve.json` to send `Last-Modified` instead. The `--no-etag` flag disables ETags regardless of the file setting.
+
 ## API
 
 The core of `serve` is [`serve-handler`](https://github.com/vercel/serve-handler), which can be used as middleware in existing HTTP servers:
