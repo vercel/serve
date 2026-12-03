@@ -122,7 +122,12 @@ export const loadConfiguration = async (
   // If the configuration isn't empty, validate it against the AJV schema.
   if (Object.keys(config).length !== 0) {
     const ajv = new Ajv({ allowUnionTypes: true });
-    const validate = ajv.compile(schema as object);
+    // The deployment schema does not include serve-handler's etag option.
+    const staticSchema = schema as { properties: Record<string, object> };
+    const validate = ajv.compile({
+      ...staticSchema,
+      properties: { ...staticSchema.properties, etag: { type: 'boolean' } },
+    });
 
     if (!validate(config) && validate.errors) {
       const defaultMessage = 'The configuration you provided is invalid:';
@@ -137,7 +142,7 @@ export const loadConfiguration = async (
   }
 
   // Configure defaults based on the options the user has passed.
-  config.etag = !args['--no-etag'];
+  config.etag = !args['--no-etag'] && (config.etag ?? true);
   config.symlinks = args['--symlinks'] || config.symlinks;
 
   return config;
