@@ -58,6 +58,8 @@ Now you understand how the package works! :tada:
 
 ## Configuration
 
+`serve` checks for updates after it starts listening. Set `NO_UPDATE_CHECK=1` to skip the check.
+
 To customize `serve`'s behavior, create a `serve.json` file in the public folder and insert any of [these properties](https://github.com/vercel/serve-handler#options).
 
 ## API
