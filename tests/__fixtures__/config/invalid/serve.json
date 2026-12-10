@@ -1,3 +1,4 @@
 {
+  "$schema": "https://example.com/serve.schema.json",
   "symlink": ["app/"]
 }

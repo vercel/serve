@@ -11,7 +11,14 @@ import { Options } from '../source/types.js';
 const fixtures = 'tests/__fixtures__/config/';
 // A helper function to load the configuration for a certain fixture.
 const loadConfig = (
-  name: 'valid' | 'invalid' | 'non-existent' | 'deprecated',
+  name:
+    | 'valid'
+    | 'custom'
+    | 'invalid'
+    | 'non-existent'
+    | 'deprecated'
+    | 'schema-metadata'
+    | 'invalid-schema-metadata',
   args?: Partial<Options> = {},
 ) => loadConfiguration(process.cwd(), `${fixtures}/${name}`, args);
 
@@ -27,6 +34,22 @@ describe('utilities/config', () => {
     expect(configuration).toMatchSnapshot();
   });
 
+  test('accept editor schema metadata without passing it to the server', async () => {
+    const configuration = await loadConfig('schema-metadata');
+    expect(configuration).toEqual({
+      public: 'tests/__fixtures__/config/schema-metadata/app',
+      renderSingle: true,
+      etag: true,
+      symlinks: undefined,
+    });
+  });
+
+  test('reject non-string schema metadata', async () => {
+    await expect(loadConfig('invalid-schema-metadata')).rejects.toThrow(
+      /must be string/,
+    );
+  });
+
   // Make sure the configuration is parsed correctly when it is a location
   // specified by the `--config` option.
   test('parse valid config at custom location', async () => {
@@ -39,9 +62,9 @@ describe('utilities/config', () => {
   // When the configuration in the file is invalid, the function will throw an
   // error.
   test('throw error if config is invalid', async () => {
-    loadConfig('invalid').catch((error: Error) => {
-      expect(error.message).toMatch(/invalid/);
-    });
+    await expect(loadConfig('invalid')).rejects.toThrow(
+      '"additionalProperty":"symlink"',
+    );
   });
 
   // When no configuration file exists, the configuration should be populated

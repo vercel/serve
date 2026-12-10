@@ -60,6 +60,8 @@ Now you understand how the package works! :tada:
 
 To customize `serve`'s behavior, create a `serve.json` file in the public folder and insert any of [these properties](https://github.com/vercel/serve-handler#options).
 
+You can also include a string `$schema` property for JSON Schema support in your editor. `serve` ignores this metadata at runtime and continues to validate configuration using its built-in schema.
+
 ## API
 
 The core of `serve` is [`serve-handler`](https://github.com/vercel/serve-handler), which can be used as middleware in existing HTTP servers:
