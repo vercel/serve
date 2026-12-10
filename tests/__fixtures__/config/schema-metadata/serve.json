@@ -1,0 +1,5 @@
+{
+  "$schema": "https://example.com/serve.schema.json",
+  "public": "app/",
+  "renderSingle": true
+}

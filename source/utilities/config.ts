@@ -31,7 +31,7 @@ export const loadConfiguration = async (
   const files = ['serve.json', 'now.json', 'package.json'];
   if (args['--config']) files.unshift(args['--config']);
 
-  const config: Partial<Configuration> = {};
+  const config: Partial<Configuration> & { $schema?: string } = {};
   for (const file of files) {
     // Resolve the path to the configuration file relative to the directory
     // with the content in it.
@@ -122,7 +122,16 @@ export const loadConfiguration = async (
   // If the configuration isn't empty, validate it against the AJV schema.
   if (Object.keys(config).length !== 0) {
     const ajv = new Ajv({ allowUnionTypes: true });
-    const validate = ajv.compile(schema as object);
+    /** Built-in validation rules, extended only for local editor metadata. */
+    const staticSchema = schema as { properties: Record<string, object> };
+    // Allow editor schema references without replacing the built-in validator.
+    const validate = ajv.compile({
+      ...staticSchema,
+      properties: {
+        ...staticSchema.properties,
+        $schema: { type: 'string' },
+      },
+    });
 
     if (!validate(config) && validate.errors) {
       const defaultMessage = 'The configuration you provided is invalid:';
@@ -135,6 +144,9 @@ export const loadConfiguration = async (
       );
     }
   }
+
+  // Schema references are editor metadata, not runtime server options.
+  delete config.$schema;
 
   // Configure defaults based on the options the user has passed.
   config.etag = !args['--no-etag'];
