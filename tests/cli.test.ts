@@ -1,7 +1,8 @@
 // tests/cli.test.ts
 // Tests for the CLI part of the project.
 
-import { env } from 'node:process';
+import { spawnSync } from 'node:child_process';
+import { env, execPath } from 'node:process';
 import { afterEach, describe, test, expect, vi } from 'vitest';
 
 import manifest from '../package.json';
@@ -38,6 +39,23 @@ const invalidEndpoints = [
 ] as InvalidEndpointTestCase[];
 
 describe('utilities/cli', () => {
+  // Exercise the entry point, not just the parser that throws the error.
+  test('report an unknown option without a stack trace', () => {
+    const result = spawnSync(
+      execPath,
+      ['--import', 'tsx', 'source/main.ts', '--does-not-exist'],
+      {
+        encoding: 'utf8',
+        env: { ...env, NO_UPDATE_CHECK: '1', FORCE_COLOR: '0' },
+      },
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr.trim()).toBe(
+      'ERROR  unknown or unexpected option: --does-not-exist',
+    );
+  });
+
   // Make sure the help message remains the same. If we are changing the help
   // message, then make sure to run `vitest` with the `--update-snapshot` flag.
   test('render help text', () => expect(getHelpText()).toMatchSnapshot());

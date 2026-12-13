@@ -20,8 +20,10 @@ import {
 import { loadConfiguration } from './utilities/config.js';
 import { logger } from './utilities/logger.js';
 
-// Parse the options passed by the user.
-const [parseError, args] = await resolve(parseArguments());
+// Defer parsing so resolve also catches synchronous argument errors.
+const [parseError, args] = await resolve(
+  Promise.resolve().then(parseArguments),
+);
 // Either TSC complains that `args` is undefined (which it shouldn't), or ESLint
 // rightfully complains of an unnecessary condition.
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
