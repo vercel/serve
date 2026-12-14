@@ -58,7 +58,7 @@ Now you understand how the package works! :tada:
 
 ## Configuration
 
-To customize `serve`'s behavior, create a `serve.json` file in the public folder and insert any of [these properties](https://github.com/vercel/serve-handler#options).
+To customize `serve`'s behavior, create a `serve.json` file in the public folder. The file must contain a JSON object with any of [these properties](https://github.com/vercel/serve-handler#options). Use `{}` to keep the defaults.
 
 ## API
 

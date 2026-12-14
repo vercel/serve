@@ -11,7 +11,7 @@ import { Options } from '../source/types.js';
 const fixtures = 'tests/__fixtures__/config/';
 // A helper function to load the configuration for a certain fixture.
 const loadConfig = (
-  name: 'valid' | 'invalid' | 'non-existent' | 'deprecated',
+  name: 'valid' | 'invalid' | 'non-existent' | 'deprecated' | 'custom',
   args?: Partial<Options> = {},
 ) => loadConfiguration(process.cwd(), `${fixtures}/${name}`, args);
 
@@ -35,6 +35,16 @@ describe('utilities/config', () => {
     });
     expect(configuration).toMatchSnapshot();
   });
+
+  // Neither null nor an empty array should silently enable the defaults.
+  test.each(['null.json', 'array.json'])(
+    'reject a non-object configuration in %s',
+    async (file) => {
+      await expect(loadConfig('custom', { '--config': file })).rejects.toThrow(
+        'configuration is not an object',
+      );
+    },
+  );
 
   // When the configuration in the file is invalid, the function will throw an
   // error.
