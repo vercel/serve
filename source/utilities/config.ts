@@ -73,9 +73,10 @@ export const loadConfiguration = async (
     // file does not contain valid JSON, throw an error.
     let parsedJson: ParseableConfiguration;
     try {
-      parsedJson = JSON.parse(rawContents) as ParseableConfiguration;
-      if (typeof parsedJson !== 'object')
+      const value: unknown = JSON.parse(rawContents);
+      if (typeof value !== 'object' || value === null || Array.isArray(value))
         throw new Error('configuration is not an object');
+      parsedJson = value as ParseableConfiguration;
     } catch (parserError: unknown) {
       throw new Error(
         `Could not parse ${location} as JSON: ${
