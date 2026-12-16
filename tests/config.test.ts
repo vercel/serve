@@ -20,6 +20,33 @@ afterEach(() => {
 });
 
 describe('utilities/config', () => {
+  test.each([
+    ['enabled.json', false, true],
+    ['disabled.json', false, false],
+    ['enabled.json', true, false],
+  ] as const)(
+    'etag config %s with --no-etag=%s',
+    async (file, noEtag, expected) => {
+      const config = await loadConfiguration(
+        process.cwd(),
+        `${fixtures}/etag`,
+        {
+          '--config': file,
+          '--no-etag': noEtag,
+        },
+      );
+      expect(config.etag).toBe(expected);
+    },
+  );
+
+  test('reject non-boolean etag values', async () => {
+    await expect(
+      loadConfiguration(process.cwd(), `${fixtures}/etag`, {
+        '--config': 'invalid.json',
+      }),
+    ).rejects.toThrow(/must be boolean/);
+  });
+
   // Make sure the configuration is parsed correctly when it is in the
   // `serve.json` file.
   test('parse valid config', async () => {
